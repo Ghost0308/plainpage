@@ -40,3 +40,57 @@ describe("DOM extraction and Shadow DOM overlay", () => {
     expect(document.getElementById("plainpage-host")).toBeNull();
   });
 });
+
+describe("extractReadableText edge cases", () => {
+  it("skips text inside SVG and hidden ancestors", () => {
+    document.body.innerHTML = `
+      <main>
+        <p>This paragraph is long enough to be kept by the extractor.</p>
+        <svg><foreignObject><p>Text drawn inside an SVG graphic should be skipped.</p></foreignObject></svg>
+        <div hidden><p>This one sits inside a hidden container and should go.</p></div>
+        <div aria-hidden="true"><ul><li>Decorative list item that screen readers never hear.</li></ul></div>
+      </main>`;
+    const text = extractReadableText(document);
+    expect(text).toContain("long enough to be kept");
+    expect(text).not.toContain("SVG graphic");
+    expect(text).not.toContain("hidden container");
+    expect(text).not.toContain("Decorative");
+  });
+
+  it("uses the browser's visibility check when there is one", () => {
+    document.body.innerHTML = `
+      <main>
+        <p class="shown">A visible paragraph that should be part of the result.</p>
+        <p class="collapsed">A menu hidden by a stylesheet rule, not an inline style.</p>
+      </main>`;
+    const proto = Element.prototype as Element & { checkVisibility?: unknown };
+    const original = proto.checkVisibility;
+    proto.checkVisibility = function (this: Element) {
+      return !this.classList.contains("collapsed");
+    };
+    try {
+      const text = extractReadableText(document);
+      expect(text).toContain("visible paragraph");
+      expect(text).not.toContain("stylesheet rule");
+    } finally {
+      proto.checkVisibility = original;
+    }
+  });
+
+  it("drops duplicates and short fragments, and caps the length", () => {
+    document.body.innerHTML = `
+      <article>
+        <p>Repeated sentence that appears twice on the page.</p>
+        <p>Repeated sentence that appears twice on the page.</p>
+        <p>Too short.</p>
+        <h2>Short</h2>
+      </article>`;
+    expect(extractReadableText(document)).toBe("Repeated sentence that appears twice on the page.\n\nShort");
+    expect(extractReadableText(document, 10)).toHaveLength(10);
+  });
+
+  it("falls back to all text when there are no blocks", () => {
+    document.body.innerHTML = `<div>Just a loose run of text with no paragraphs.</div>`;
+    expect(extractReadableText(document)).toBe("Just a loose run of text with no paragraphs.");
+  });
+});

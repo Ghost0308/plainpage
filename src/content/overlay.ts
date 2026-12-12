@@ -1,5 +1,5 @@
 import type { SimplifyResult } from "../lib/simplify";
-import type { PlainPagePrefs } from "../lib/storage";
+import { FONT_SIZE_RANGE, type PlainPagePrefs } from "../lib/storage";
 
 const HOST_ID = "plainpage-host";
 
@@ -168,9 +168,15 @@ const OVERLAY_CSS = `
   }
 `;
 
+// Teardown for each open overlay, so closing it from the popup also removes the
+// page-level Escape listener instead of leaving it behind.
+const teardowns = new WeakMap<Element, () => void>();
+
 export function removeOverlay(doc: Document = document): boolean {
   const existing = doc.getElementById(HOST_ID);
   if (existing) {
+    teardowns.get(existing)?.();
+    teardowns.delete(existing);
     existing.remove();
     return true;
   }
@@ -233,7 +239,7 @@ export function renderOverlay(
   btnSmaller.textContent = "A-";
   btnSmaller.setAttribute("aria-label", "Decrease text size");
   btnSmaller.addEventListener("click", () => {
-    fontSize = Math.max(14, fontSize - 2);
+    fontSize = Math.max(FONT_SIZE_RANGE.min, fontSize - 2);
     reader.style.fontSize = `${fontSize}px`;
   });
 
@@ -243,7 +249,7 @@ export function renderOverlay(
   btnLarger.textContent = "A+";
   btnLarger.setAttribute("aria-label", "Increase text size");
   btnLarger.addEventListener("click", () => {
-    fontSize = Math.min(26, fontSize + 2);
+    fontSize = Math.min(FONT_SIZE_RANGE.max, fontSize + 2);
     reader.style.fontSize = `${fontSize}px`;
   });
 
@@ -275,14 +281,11 @@ export function renderOverlay(
   btnClose.textContent = "Restore original";
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape") close();
+    if (e.key === "Escape") removeOverlay(doc);
   };
-  const close = () => {
-    doc.removeEventListener("keydown", onKeyDown);
-    removeOverlay(doc);
-  };
-  btnClose.addEventListener("click", close);
+  btnClose.addEventListener("click", () => removeOverlay(doc));
   doc.addEventListener("keydown", onKeyDown);
+  teardowns.set(host, () => doc.removeEventListener("keydown", onKeyDown));
 
   controls.append(btnSmaller, btnLarger, btnHighlight, btnRuler, btnClose);
   topbar.append(brand, controls);
