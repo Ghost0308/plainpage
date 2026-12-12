@@ -12,6 +12,11 @@ const SKIP_TAGS = new Set([
 ]);
 
 function isVisibleElement(el: Element): boolean {
+  // In a real browser this also catches text hidden by stylesheets (collapsed menus,
+  // closed modals, cookie banners), not just inline styles.
+  if (typeof el.checkVisibility === "function" && !el.checkVisibility({ checkVisibilityCSS: true })) {
+    return false;
+  }
   const style = el.getAttribute("style") ?? "";
   if (/display\s*:\s*none|visibility\s*:\s*hidden/i.test(style)) return false;
   if (el.hasAttribute("hidden") || el.getAttribute("aria-hidden") === "true") {
@@ -41,7 +46,7 @@ export function extractReadableText(doc: Document, maxChars = 12000): string {
     let current: Element | null = node;
     let skip = false;
     while (current && current !== root) {
-      if (SKIP_TAGS.has(current.tagName) || !isVisibleElement(current)) {
+      if (SKIP_TAGS.has(current.tagName.toUpperCase()) || !isVisibleElement(current)) {
         skip = true;
         break;
       }
