@@ -1,48 +1,50 @@
-# PlainPage - Plain-Language Page Simplifier
+# PlainPage
 
-PlainPage is a Chrome Extension (Manifest V3) that turns dense legal, government, healthcare, and financial web pages into clear, readable plain language directly on the page. Everything runs locally in your browser with zero external network calls.
+PlainPage is a Chrome extension that rewrites dense pages (benefit rules, insurance letters, privacy policies, medicine leaflets) in plainer words, right on the page. It runs entirely in your browser. No text leaves your machine and there's no server or API key.
 
-## Problem & Public Sources
+## Why
 
-People reading benefits notices, privacy terms, or medication leaflets regularly hit bureaucratic wording, long multi-clause sentences, and undefined jargon. Two independent accessibility and plain-writing standards guide PlainPage's design:
+Official pages are full of phrases like "prior to", "in accordance with" and "notwithstanding", and sentences that run past 40 words. Two sets of guidance shaped what PlainPage does:
 
-1. **W3C COGA - Making Content Usable for People with Cognitive and Learning Disabilities** (`https://www.w3.org/TR/coga-usable/`): recommends using common everyday words, avoiding unnecessary jargon/acronyms, keeping sentences short, and supporting comprehension with clear visual structure.
-2. **U.S. Federal Plain Language Guidelines / Digital.gov** (`https://digital.gov/guides/plain-language`, Plain Writing Act of 2010): recommends targeting accessible grade levels for general readers, aiming for concise sentences (~15-20 words), putting key information first, and replacing legalistic phrases (such as "utilize", "commence", "in the event of", "prior to") with direct everyday words.
+- W3C's [Making Content Usable for People with Cognitive and Learning Disabilities](https://www.w3.org/TR/coga-usable/) asks for common words, fewer acronyms, short sentences and clear structure.
+- The US [Federal Plain Language Guidelines](https://digital.gov/guides/plain-language) suggest sentences of about 15 to 20 words, the key information first, and everyday words in place of legal ones.
 
-## Target Users
+## What it does
 
-- Readers navigating government benefit rules, healthcare instructions, insurance letters, or privacy policies.
-- People with cognitive, reading, or attention differences, and non-native readers who benefit from shorter sentences, key takeaways first, and adjustable typography.
+- Click the toolbar button to simplify the whole page, or right-click a selection and pick "Simplify selection with PlainPage".
+- It swaps 80+ bureaucratic phrases for everyday words, keeping capitals intact. In concise mode it also splits long sentences at safe clause boundaries.
+- The result opens in an overlay with the key points first, the reading grade level and reading time before and after, and highlights on every changed phrase (hover one to see the original).
+- You can change the text size, turn highlights off, or turn on a focus band that follows the paragraph under your mouse. "Restore original" or Escape closes it.
+- `sandbox.html` lets you paste any text and try it without a web page.
 
-## Features
+It's a set of fixed rules, not an AI model, so it won't make things up. It also won't catch every hard phrase.
 
-- **Least-Privilege Chrome MV3 Extension**: uses `activeTab`, `storage`, `scripting`, and `contextMenus` only when explicitly invoked by the user (no `<all_urls>` background snooping).
-- **Shadow DOM Reader Overlay**: isolates typography (`A-`/`A+`), line spacing, focus-band highlight on hover, phrase-highlight toggles, and a one-click `Restore original` button from host page styles.
-- **Deterministic Plain-Language Engine**: replaces 80+ bureaucratic/legalistic phrases while preserving capitalization, splits long multi-clause sentences in `concise` mode, extracts key action points first, and reports before/after Flesch-Kincaid Grade Level and reading time.
-- **Paste Sandbox (`sandbox.html`)**: lets you paste any text or test sample benefits, medical, and terms-of-service notices directly.
+## Install it from source
 
-## Stack
-
-- Chrome Extension Manifest V3
-- TypeScript + Vite
-- Vitest + jsdom
-
-## Setup & Load in Chrome
+You need Node 22.12 or newer.
 
 ```bash
-npm install
+npm ci
 npm run build
 ```
 
-1. Open `chrome://extensions` in Chrome.
-2. Enable **Developer mode**.
-3. Click **Load unpacked** and select `d:\RealWorldProjects\plainpage\dist`.
+Then open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the `dist` folder. Each CI run also uploads a built `dist` as an artifact called `plainpage-extension`.
 
-## Development & Verification
+## Permissions
+
+PlainPage asks for as little as it can. `activeTab` and `scripting` let it read the current tab only when you click the button or the menu item. It has no host permissions and no content scripts that run on their own. `contextMenus` adds the right-click item, and `storage` keeps your reader preferences. See [SECURITY.md](SECURITY.md) for more.
+
+## Development
 
 ```bash
-npm run dev      # Sandbox dev server on port 4314
+npm run dev            # the paste sandbox on http://localhost:4314
 npm run typecheck
-npm test
+npm run test:coverage  # fails below the thresholds in vite.config.ts
 npm run build
 ```
+
+CI runs those on Node 22 and 24, checks the built extension, and runs `npm audit`, `npm audit signatures`, zizmor on the workflows and gitleaks, plus CodeQL and OpenSSF Scorecard once the repo is public.
+
+## License
+
+MIT
