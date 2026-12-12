@@ -5,16 +5,87 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      # Coverage thresholds live in vite.config.ts, so this fails if coverage drops.
+      - run: npm run test:coverage
+      - run: npm run build
+      - name: Check the built extension
+        run: |
+          for f in manifest.json background.js content.js popup.html sandbox.html icons/icon128.png; do
+            test -f "dist/$f" || { echo "dist/$f is missing"; exit 1; }
+          done
+          # Chrome loads these two as classic scripts, so they can't contain ES module syntax.
+          if grep -nE '^(import|export) ' dist/content.js dist/background.js; then exit 1; fi
+          node -e '
+            const m = require("./dist/manifest.json");
+            const p = require("./package.json");
+            if (m.version !== p.version) throw new Error(`manifest ${m.version} != package ${p.version}`);
+          '
+      - name: Upload the unpacked extension
+        if: matrix.node == '24'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plainpage-extension
+          path: dist/
+          retention-days: 14
+
+  audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Check dependencies for known vulnerabilities
+        run: npm audit --audit-level=low
+      - name: Check registry signatures and provenance
+        run: npm audit signatures
+
+  workflows:
+    # zizmor checks the workflows and dependabot.yml: injection, loose permissions,
+    # unpinned or known-vulnerable actions, and pinned SHAs from the wrong repo.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: "1.33.1"
+          advanced-security: false
