@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light;
+  --bg: #faf8f2;
+  --panel: #ffffff;
+  --ink: #16211c;
+  --muted: #46584f;
+  --accent: #14533c;
+  --accent-dark: #0d3a29;
+  --line: #cfd9d2;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  width: 340px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.popup { padding: 16px; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+h1 { margin: 8px 0 4px; font-size: 19px; line-height: 1.2; }
+h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+.sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+.actions { display: grid; gap: 8px; margin: 14px 0 10px; }
+.btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:focus-visible, .input:focus-visible, input:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn-primary { background: var(--accent); color: #ffffff; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-secondary { background: var(--panel); border-color: var(--line); color: var(--ink); }
+.btn-secondary:hover { background: #e9f2ec; border-color: var(--accent); }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-ghost:hover { background: #e9f2ec; color: var(--ink); }
+.status { min-height: 18px; margin: 4px 0 12px; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+.prefs { border-top: 1px solid var(--line); padding-top: 12px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.input {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.check { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); text-align: center; }
+.foot a { color: var(--accent); font-size: 12.5px; font-weight: 600; text-decoration: underline; }

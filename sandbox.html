@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PlainPage - Paste Sandbox</title>
+    <link rel="icon" type="image/png" href="/icons/icon48.png" />
+    <link rel="stylesheet" href="/src/sandbox/sandbox.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="hero">
+        <span class="badge">PlainPage</span>
+        <h1>Plain-Language Page Simplifier</h1>
+        <p class="lede">
+          Paste dense government notices, medical instructions, or terms of service below, or load an
+          example. Everything runs 100% locally in your browser.
+        </p>
+      </header>
+
+      <section class="panel" aria-label="Input text">
+        <div class="toolbar">
+          <div class="examples">
+            <span class="label">Examples:</span>
+            <button type="button" class="btn btn-secondary btn-small" data-example="benefits">Benefits notice</button>
+            <button type="button" class="btn btn-secondary btn-small" data-example="medical">Medication leaflet</button>
+            <button type="button" class="btn btn-secondary btn-small" data-example="terms">Privacy terms</button>
+          </div>
+          <div class="controls">
+            <label for="sandbox-mode" class="sr-only">Simplification style</label>
+            <select id="sandbox-mode" class="select">
+              <option value="concise">Concise mode</option>
+              <option value="gentle">Gentle mode</option>
+            </select>
+            <button id="btn-simplify" type="button" class="btn btn-primary">Simplify text</button>
+            <button id="btn-overlay-demo" type="button" class="btn btn-secondary">Preview page overlay</button>
+          </div>
+        </div>
+
+        <label for="source-text" class="field-label">Original dense text</label>
+        <textarea
+          id="source-text"
+          class="textarea"
+          rows="7"
+          placeholder="Paste dense text here..."
+        ></textarea>
+      </section>
+
+      <section id="output-panel" class="panel output" aria-live="polite" hidden>
+        <div class="metrics" id="metrics-grid"></div>
+
+        <div class="result-cols">
+          <div>
+            <h2>Key points</h2>
+            <ul id="key-points" class="keypoints"></ul>
+
+            <h2>Simplified version</h2>
+            <div id="simplified-body" class="reader"></div>
+          </div>
+
+          <aside class="sidebar">
+            <h2>Terms simplified</h2>
+            <ul id="replacements-list" class="replacements"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <p>
+          PlainPage applies W3C COGA and Federal Plain Language guidelines locally. Always confirm
+          official legal or medical rules on the source document.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/src/sandbox/sandbox.ts"></script>
+  </body>
+</html>

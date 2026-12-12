@@ -1,0 +1,23 @@
+{
+  "name": "plainpage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome Extension MV3 that simplifies dense web pages into plain language locally in the browser.",
+  "scripts": {
+    "dev": "vite --port 4314",
+    "build": "node scripts/build-extension.mjs",
+    "preview": "vite preview --port 4314",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.0",
+    "@types/node": "^26.6.11",
+    "jsdom": "^28.1.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.3.0",
+    "vitest": "^3.1.0"
+  }
+}

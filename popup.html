@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PlainPage</title>
+    <link rel="icon" type="image/png" href="/icons/icon48.png" />
+    <link rel="stylesheet" href="/src/popup/popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="head">
+        <span class="badge">PlainPage</span>
+        <h1>Simplify this page</h1>
+        <p class="sub">Runs locally in your browser. Nothing is sent off your device.</p>
+      </header>
+
+      <section class="actions" aria-label="Actions">
+        <button id="btn-page" type="button" class="btn btn-primary">Simplify full page</button>
+        <button id="btn-selection" type="button" class="btn btn-secondary">Simplify selected text</button>
+        <button id="btn-clear" type="button" class="btn btn-ghost">Restore original page</button>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section class="prefs" aria-label="Reading preferences">
+        <h2>Preferences</h2>
+        <div class="field">
+          <label for="mode">Simplification style</label>
+          <select id="mode" class="input">
+            <option value="concise">Concise (split long sentences + plain words)</option>
+            <option value="gentle">Gentle (plain words only)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="font-size">Reader text size</label>
+          <select id="font-size" class="input">
+            <option value="16">16 px (Standard)</option>
+            <option value="18">18 px (Comfortable)</option>
+            <option value="20">20 px (Large)</option>
+            <option value="22">22 px (Extra large)</option>
+          </select>
+        </div>
+        <label class="check">
+          <input id="highlight" type="checkbox" />
+          <span>Highlight simplified phrases</span>
+        </label>
+        <label class="check">
+          <input id="ruler" type="checkbox" />
+          <span>Highlight paragraph on hover</span>
+        </label>
+      </section>
+
+      <footer class="foot">
+        <a id="open-sandbox" href="/sandbox.html" target="_blank" rel="noopener noreferrer">Open paste sandbox</a>
+      </footer>
+    </main>
+    <script type="module" src="/src/popup/popup.ts"></script>
+  </body>
+</html>
