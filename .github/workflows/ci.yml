@@ -37,7 +37,7 @@ jobs:
       - run: npm run build
       - name: Check the built extension
         run: |
-          for f in manifest.json background.js content.js popup.html sandbox.html icons/icon128.png; do
+          for f in manifest.json background.js content.js popup.html sandbox.html icons/icon128.png licenses/atkinson-hyperlegible-next-OFL.txt; do
             test -f "dist/$f" || { echo "dist/$f is missing"; exit 1; }
           done
           # Chrome loads these two as classic scripts, so they can't contain ES module syntax.

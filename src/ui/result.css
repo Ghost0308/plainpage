@@ -1,0 +1,131 @@
+/* The result: reading level, main points, the text with its changes marked, and
+   the phrases swapped. Used by the in-page reader and the sandbox. */
+.pp-result { color: var(--pp-ink); font-family: var(--pp-font); }
+.pp-headline {
+  margin: 0;
+  font-size: 1.6em;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--pp-ink);
+}
+.pp-scale { margin: 18px 0 6px; }
+.pp-track {
+  position: relative;
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: visible;
+}
+.pp-zone { height: 100%; }
+.pp-zone:first-child { border-radius: 6px 0 0 6px; }
+.pp-zone:last-child { border-radius: 0 6px 6px 0; }
+.pp-zone[data-zone="Easy"] { background: #dfe9fb; }
+.pp-zone[data-zone="Standard"] { background: #c9d4ef; }
+.pp-zone[data-zone="Dense"] { background: #aebbe0; }
+.pp-zone[data-zone="Very dense"] { background: #8f9dcc; }
+.pp-span {
+  position: absolute;
+  top: 4px;
+  height: 4px;
+  background: var(--pp-pencil);
+  border-radius: 2px;
+}
+.pp-pin {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.pp-pin.before { background: var(--pp-paper); border: 3px solid var(--pp-ink-soft); }
+.pp-pin.after {
+  background: var(--pp-pencil);
+  border: 3px solid var(--pp-paper);
+  box-shadow: 0 0 0 2px var(--pp-pencil);
+  animation: pp-slide 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes pp-slide { from { left: var(--pp-from); } }
+.pp-zone-labels {
+  display: flex;
+  margin-top: 8px;
+  font-size: 0.8em;
+  color: var(--pp-ink-soft);
+}
+.pp-zone-labels span { flex: none; }
+.pp-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.8em;
+  color: var(--pp-ink-soft);
+}
+.pp-key-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.pp-key-dot.before { border: 2px solid var(--pp-ink-soft); background: var(--pp-paper); }
+.pp-key-dot.after { background: var(--pp-pencil); margin-left: 10px; }
+.pp-facts { margin: 14px 0 0; font-size: 0.95em; color: var(--pp-ink-soft); line-height: 1.5; }
+.pp-facts strong { color: var(--pp-ink); }
+.pp-key {
+  margin: 26px 0 0;
+  padding: 2px 0 2px 18px;
+  border-left: 4px solid var(--pp-pencil);
+}
+.pp-h {
+  margin: 0 0 8px;
+  font-size: 1.05em;
+  font-weight: 800;
+  color: var(--pp-ink);
+}
+.pp-key ul { margin: 0; padding-left: 1.1em; line-height: 1.55; }
+.pp-key li + li { margin-top: 6px; }
+.pp-reader { margin-top: 28px; line-height: 1.7; max-width: 66ch; }
+.pp-reader p { margin: 0 0 1em; padding: 2px 0; }
+.pp-reader.ruler p:hover {
+  background: var(--pp-pencil-soft);
+  box-shadow: -10px 0 0 var(--pp-pencil-soft), 10px 0 0 var(--pp-pencil-soft), -14px 0 0 var(--pp-pencil);
+}
+.pp-reader del { display: none; }
+.pp-reader ins { text-decoration: none; color: inherit; }
+.show-changes .pp-reader del {
+  display: inline;
+  color: var(--pp-ink-soft);
+  font-size: 0.82em;
+  text-decoration: line-through;
+  text-decoration-color: var(--pp-strike);
+  text-decoration-thickness: 2px;
+  margin-right: 0.25em;
+}
+.show-changes .pp-reader ins {
+  color: var(--pp-pencil-deep);
+  text-decoration: underline;
+  text-decoration-color: var(--pp-pencil);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.pp-changes { margin-top: 28px; padding-top: 16px; border-top: 2px solid var(--pp-ink); }
+.pp-changes ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15em), 1fr));
+  gap: 6px 24px;
+  font-size: 0.92em;
+}
+.pp-changes li { padding: 4px 0; border-bottom: 1px solid var(--pp-line); }
+.pp-changes del { color: var(--pp-ink-soft); text-decoration-color: var(--pp-strike); text-decoration-thickness: 2px; }
+.pp-changes ins { color: var(--pp-pencil-deep); text-decoration: none; font-weight: 700; }
+.pp-changes .times { color: var(--pp-ink-soft); }
+.pp-note { margin: 18px 0 0; font-size: 0.85em; color: var(--pp-ink-soft); max-width: 60ch; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-pin.after { animation: none; }
+}

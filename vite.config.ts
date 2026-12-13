@@ -24,7 +24,7 @@ export default defineConfig({
       provider: "v8",
       // The popup, sandbox page, service worker and content.ts only wire DOM events
       // and chrome.* calls to the code below, which is where the logic lives.
-      include: ["src/lib/**/*.ts", "src/content/**/*.ts"],
+      include: ["src/lib/**/*.ts", "src/content/**/*.ts", "src/ui/**/*.ts"],
       exclude: ["src/content/content.ts"],
       // CI fails if coverage drops below these.
       thresholds: { statements: 90, branches: 75, functions: 90, lines: 90 },

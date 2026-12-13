@@ -1,5 +1,15 @@
 # PlainPage Changelog
 
+## Unreleased (2026-12-13)
+
+- New look, based on how an editor marks up a draft: a white sheet with a pale blue margin rule, and changes shown like tracked edits, with the old phrase struck through and the plain one written in after it in blue. "Show changes" turns the marks off for plain reading.
+- Text is set in Atkinson Hyperlegible Next, made by the Braille Institute for readers with low vision. The overlay loads it from bytes bundled in the extension, so it works even on pages whose Content-Security-Policy blocks fonts, and nothing is fetched.
+- The result leads with a plain answer ("Easier to read: grade 14 down to 8") and a reading-level scale with the new level sliding into place. It also says how many phrases changed and how many long sentences were split.
+- The overlay is a proper dialog. Tab stays inside it, the page behind stops scrolling, focus goes back where it was when it closes, and clicking the dimmed page closes it (a text selection dragged out of the sheet doesn't). Text size buttons switch off at their limits, and there's a "Copy text" button.
+- The popup has one obvious main button, plain-language choices instead of drop-downs, a four-step text size picker and switches for the two reading aids.
+- The sandbox updates as you type, side by side with your text, and can copy the result or preview it as the page overlay.
+- The pencil icon in the overlay is built with DOM calls, so the extension still has no `innerHTML` anywhere.
+
 ## Unreleased (2026-12-12)
 
 - The extractor now skips text a stylesheet hides (collapsed menus, closed dialogs, cookie banners), not only inline `display:none`, and its SVG check actually matches.

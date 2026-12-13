@@ -13,9 +13,10 @@ Official pages are full of phrases like "prior to", "in accordance with" and "no
 
 - Click the toolbar button to simplify the whole page, or right-click a selection and pick "Simplify selection with PlainPage".
 - It swaps 80+ bureaucratic phrases for everyday words, keeping capitals intact. In concise mode it also splits long sentences at safe clause boundaries.
-- The result opens in an overlay with the key points first, the reading grade level and reading time before and after, and highlights on every changed phrase (hover one to see the original).
-- You can change the text size, turn highlights off, or turn on a focus band that follows the paragraph under your mouse. "Restore original" or Escape closes it.
-- `sandbox.html` lets you paste any text and try it without a web page.
+- The result opens in an overlay that says how much easier the text got, on a reading-level scale, then lists the main points. Changes are marked like tracked edits: the old phrase struck through and the plain one after it.
+- You can change the text size, hide the change marks, shade the paragraph under your mouse, or copy the plain text. "Back to page", Escape or a click outside closes it.
+- `sandbox.html` lets you paste any text and see the plain version as you type, without a web page.
+- Everything is set in Atkinson Hyperlegible Next, a typeface the Braille Institute made for readers with low vision. It's bundled with the extension.
 
 It's a set of fixed rules, not an AI model, so it won't make things up. It also won't catch every hard phrase.
 
@@ -47,4 +48,4 @@ CI runs those on Node 22 and 24, checks the built extension, and runs `npm audit
 
 ## License
 
-MIT
+MIT. The Atkinson Hyperlegible Next font is under the SIL Open Font License, included as `public/licenses/atkinson-hyperlegible-next-OFL.txt`.

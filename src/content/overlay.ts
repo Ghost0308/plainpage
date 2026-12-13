@@ -1,175 +1,144 @@
+import readerFont from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?inline";
 import type { SimplifyResult } from "../lib/simplify";
 import { FONT_SIZE_RANGE, type PlainPagePrefs } from "../lib/storage";
+import resultCss from "../ui/result.css?raw";
+import { READER_FONT, buildResult, setRuler, setShowChanges } from "../ui/result";
+import tokensCss from "../ui/tokens.css?raw";
 
 const HOST_ID = "plainpage-host";
 
 const OVERLAY_CSS = `
   :host { all: initial; }
+  ${tokensCss}
   .backdrop {
     position: fixed;
     inset: 0;
     z-index: 2147483646;
-    background: rgba(15, 23, 42, 0.58);
-    backdrop-filter: blur(4px);
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 24px 16px;
+    background: rgba(20, 24, 44, 0.62);
     overflow-y: auto;
-    font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+    overscroll-behavior: contain;
+    padding: 24px 12px 48px;
+    font-family: var(--pp-font);
+    animation: pp-fade 160ms ease-out both;
   }
+  @keyframes pp-fade { from { opacity: 0; } }
   .sheet {
-    width: 100%;
-    max-width: 780px;
-    background: #fcfaf4;
-    color: #16211c;
-    border: 2px solid #14533c;
-    border-radius: 14px;
-    box-shadow: 0 24px 70px -20px rgba(0, 0, 0, 0.55);
-    overflow: hidden;
+    position: relative;
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--pp-paper);
+    color: var(--pp-ink);
+    border-radius: 10px;
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6);
   }
-  .topbar {
+  .bar {
+    position: sticky;
+    top: -24px;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 20px;
-    background: #e9f2ec;
-    border-bottom: 1px solid #c3d7cb;
+    gap: 8px 14px;
+    padding: 12px 16px;
+    background: var(--pp-paper);
+    border-bottom: 2px solid var(--pp-ink);
+    border-radius: 10px 10px 0 0;
   }
-  .brand {
-    display: flex;
+  .mark {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    margin-right: auto;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--pp-ink);
   }
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #14533c;
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .title {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: #16211c;
-  }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-  }
+  .mark svg { width: 20px; height: 20px; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .btn {
-    border: 1px solid #9ab5a5;
-    background: #ffffff;
-    color: #16211c;
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 12.5px;
-    font-weight: 600;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 2px solid var(--pp-line);
+    background: var(--pp-paper);
+    color: var(--pp-ink);
     cursor: pointer;
   }
-  .btn:hover { background: #dcebe2; border-color: #14533c; }
-  .btn:focus-visible { outline: 2px solid #14533c; outline-offset: 2px; }
-  .btn-close { background: #14533c; color: #ffffff; border-color: #14533c; }
-  .btn-close:hover { background: #0d3a29; }
-  .metrics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    padding: 14px 20px;
-    background: #f5f1e6;
-    border-bottom: 1px solid #ddd6c5;
+  .btn:hover { border-color: var(--pp-ink); }
+  .btn:disabled { opacity: 0.4; cursor: default; border-color: var(--pp-line); }
+  .btn:focus-visible { outline: 3px solid var(--pp-pencil); outline-offset: 2px; }
+  .btn[aria-pressed="true"] { background: var(--pp-pencil-soft); border-color: var(--pp-pencil); color: var(--pp-pencil-deep); }
+  .size { display: inline-flex; }
+  .size .btn { min-width: 40px; padding: 0 8px; }
+  .size .btn:first-child { border-radius: 6px 0 0 6px; }
+  .size .btn:last-child { border-radius: 0 6px 6px 0; margin-left: -2px; }
+  .size .small { font-size: 12px; }
+  .size .large { font-size: 18px; }
+  .btn-close { background: var(--pp-ink); border-color: var(--pp-ink); color: #ffffff; }
+  .btn-close:hover { background: #343846; }
+  .content {
+    position: relative;
+    padding: 26px 22px 32px 40px;
   }
-  .metric {
-    background: #ffffff;
-    border: 1px solid #ddd6c5;
-    border-radius: 10px;
-    padding: 10px 12px;
+  /* The margin rule down the left of the sheet, like a legal pad. */
+  .content::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 22px;
+    width: 2px;
+    background: var(--pp-margin);
   }
-  .metric-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #46584f;
-    margin: 0;
-  }
-  .metric-val {
-    font-size: 17px;
+  .title {
+    margin: 0 0 6px;
+    font-size: 15px;
     font-weight: 700;
-    color: #14533c;
-    margin: 4px 0 0;
+    color: var(--pp-ink-soft);
   }
-  .body {
-    padding: 22px 24px 28px;
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
-  .section-title {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #14533c;
-    margin: 0 0 10px;
+  @media (min-width: 640px) {
+    .content { padding: 34px 48px 40px 64px; }
+    .content::before { left: 36px; }
   }
-  .keypoints {
-    margin: 0 0 22px;
-    padding: 14px 16px 14px 32px;
-    background: #edf5ef;
-    border-left: 4px solid #14533c;
-    border-radius: 0 10px 10px 0;
-    line-height: 1.6;
-    font-size: 15.5px;
+  @media (prefers-reduced-motion: reduce) {
+    .backdrop { animation: none; }
   }
-  .keypoints li + li { margin-top: 8px; }
-  .reader {
-    line-height: 1.78;
-    max-width: 65ch;
-  }
-  .reader p { margin: 0 0 16px; }
-  .reader.ruler p:hover {
-    background: #f6eed4;
-    border-radius: 6px;
-    padding: 4px 8px;
-    margin-left: -8px;
-    margin-right: -8px;
-  }
-  .hl {
-    background: #d7efe0;
-    color: #0e3d2b;
-    padding: 1px 4px;
-    border-radius: 4px;
-    border-bottom: 2px solid #2b7a5b;
-  }
-  .replacements {
-    margin-top: 22px;
-    padding-top: 16px;
-    border-top: 1px solid #ddd6c5;
-    font-size: 13px;
-    color: #3d4f46;
-  }
-  .chip-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .chip {
-    background: #ffffff;
-    border: 1px solid #c3d7cb;
-    border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 12px;
-  }
+  ${resultCss}
 `;
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** The pencil mark, built with DOM calls so no markup string is ever parsed on the page. */
+function pencilIcon(doc: Document): SVGSVGElement {
+  const svg = doc.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 20 20");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const d of ["M3 17l1-4L13.5 3.5a2.1 2.1 0 0 1 3 3L7 16l-4 1z", "M11.5 5.5l3 3"]) {
+    const path = doc.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#2f49c4");
+    path.setAttribute("stroke-width", "2");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+  }
+  return svg;
+}
+
 // Teardown for each open overlay, so closing it from the popup also removes the
-// page-level Escape listener instead of leaving it behind.
+// page-level listeners and gives the page its scrolling and focus back.
 const teardowns = new WeakMap<Element, () => void>();
 
 export function removeOverlay(doc: Document = document): boolean {
@@ -183,6 +152,43 @@ export function removeOverlay(doc: Document = document): boolean {
   return false;
 }
 
+/**
+ * Adds the reader typeface to the page once. It's built from bytes bundled in the
+ * extension, so the page's own Content-Security-Policy can't block it and nothing
+ * is fetched from anywhere.
+ */
+export function loadReaderFont(doc: Document): void {
+  const FontFaceCtor = doc.defaultView?.FontFace;
+  if (!FontFaceCtor || !doc.fonts) return;
+  for (const face of doc.fonts) if (face.family === READER_FONT) return;
+  try {
+    const base64 = readerFont.slice(readerFont.indexOf(",") + 1);
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    doc.fonts.add(new FontFaceCtor(READER_FONT, bytes.buffer, { weight: "200 800", style: "normal" }));
+  } catch {
+    // The fallback fonts in the stack still work.
+  }
+}
+
+function button(doc: Document, label: string, className = "btn"): HTMLButtonElement {
+  const btn = doc.createElement("button");
+  btn.type = "button";
+  btn.className = className;
+  btn.textContent = label;
+  return btn;
+}
+
+async function copyText(doc: Document, text: string): Promise<boolean> {
+  try {
+    const clipboard = doc.defaultView?.navigator.clipboard;
+    if (!clipboard) return false;
+    await clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function renderOverlay(
   result: SimplifyResult,
   prefs: PlainPagePrefs,
@@ -190,6 +196,8 @@ export function renderOverlay(
   doc: Document = document,
 ): void {
   removeOverlay(doc);
+  loadReaderFont(doc);
+  const returnFocus = doc.activeElement instanceof HTMLElement ? doc.activeElement : null;
 
   const host = doc.createElement("div");
   host.id = HOST_ID;
@@ -201,192 +209,148 @@ export function renderOverlay(
 
   const backdrop = doc.createElement("div");
   backdrop.className = "backdrop";
-  backdrop.setAttribute("role", "dialog");
-  backdrop.setAttribute("aria-modal", "true");
-  backdrop.setAttribute("aria-label", "PlainPage simplified reader");
 
   const sheet = doc.createElement("div");
   sheet.className = "sheet";
-
-  // Topbar
-  const topbar = doc.createElement("div");
-  topbar.className = "topbar";
-
-  const brand = doc.createElement("div");
-  brand.className = "brand";
-  const badge = doc.createElement("span");
-  badge.className = "badge";
-  badge.textContent = "PlainPage";
-  const title = doc.createElement("h2");
-  title.className = "title";
-  title.textContent = sourceLabel;
-  brand.append(badge, title);
-
-  const controls = doc.createElement("div");
-  controls.className = "controls";
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-modal", "true");
+  sheet.setAttribute("aria-labelledby", "pp-title");
 
   let fontSize = prefs.fontSizePx;
-  let highlight = prefs.highlightChanges;
+  let showChanges = prefs.highlightChanges;
   let ruler = prefs.focusRuler;
 
-  const reader = doc.createElement("div");
-  reader.className = `reader${ruler ? " ruler" : ""}`;
-  reader.style.fontSize = `${fontSize}px`;
+  const body = buildResult(doc, result, { showChanges, ruler, fontSizePx: fontSize });
 
-  const btnSmaller = doc.createElement("button");
-  btnSmaller.type = "button";
-  btnSmaller.className = "btn";
-  btnSmaller.textContent = "A-";
-  btnSmaller.setAttribute("aria-label", "Decrease text size");
-  btnSmaller.addEventListener("click", () => {
-    fontSize = Math.max(FONT_SIZE_RANGE.min, fontSize - 2);
-    reader.style.fontSize = `${fontSize}px`;
-  });
+  // Toolbar
+  const bar = doc.createElement("div");
+  bar.className = "bar";
+  const mark = doc.createElement("span");
+  mark.className = "mark";
+  mark.append(pencilIcon(doc), "PlainPage");
 
-  const btnLarger = doc.createElement("button");
-  btnLarger.type = "button";
-  btnLarger.className = "btn";
-  btnLarger.textContent = "A+";
-  btnLarger.setAttribute("aria-label", "Increase text size");
-  btnLarger.addEventListener("click", () => {
-    fontSize = Math.min(FONT_SIZE_RANGE.max, fontSize + 2);
-    reader.style.fontSize = `${fontSize}px`;
-  });
+  const tools = doc.createElement("div");
+  tools.className = "tools";
 
-  const btnHighlight = doc.createElement("button");
-  btnHighlight.type = "button";
-  btnHighlight.className = "btn";
-  btnHighlight.textContent = highlight ? "Highlights: On" : "Highlights: Off";
-  btnHighlight.addEventListener("click", () => {
-    highlight = !highlight;
-    btnHighlight.textContent = highlight ? "Highlights: On" : "Highlights: Off";
-    for (const mark of Array.from(reader.querySelectorAll("span[data-hl]"))) {
-      mark.className = highlight ? "hl" : "";
-    }
-  });
-
-  const btnRuler = doc.createElement("button");
-  btnRuler.type = "button";
-  btnRuler.className = "btn";
-  btnRuler.textContent = ruler ? "Focus: On" : "Focus: Off";
-  btnRuler.addEventListener("click", () => {
-    ruler = !ruler;
-    btnRuler.textContent = ruler ? "Focus: On" : "Focus: Off";
-    reader.className = `reader${ruler ? " ruler" : ""}`;
-  });
-
-  const btnClose = doc.createElement("button");
-  btnClose.type = "button";
-  btnClose.className = "btn btn-close";
-  btnClose.textContent = "Restore original";
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape") removeOverlay(doc);
+  const size = doc.createElement("span");
+  size.className = "size";
+  size.setAttribute("role", "group");
+  size.setAttribute("aria-label", "Text size");
+  const smaller = button(doc, "A", "btn small");
+  smaller.setAttribute("aria-label", "Smaller text");
+  const larger = button(doc, "A", "btn large");
+  larger.setAttribute("aria-label", "Larger text");
+  const applySize = () => {
+    body.style.fontSize = `${fontSize}px`;
+    smaller.disabled = fontSize <= FONT_SIZE_RANGE.min;
+    larger.disabled = fontSize >= FONT_SIZE_RANGE.max;
   };
-  btnClose.addEventListener("click", () => removeOverlay(doc));
-  doc.addEventListener("keydown", onKeyDown);
-  teardowns.set(host, () => doc.removeEventListener("keydown", onKeyDown));
+  smaller.addEventListener("click", () => {
+    fontSize = Math.max(FONT_SIZE_RANGE.min, fontSize - 2);
+    applySize();
+  });
+  larger.addEventListener("click", () => {
+    fontSize = Math.min(FONT_SIZE_RANGE.max, fontSize + 2);
+    applySize();
+  });
+  size.append(smaller, larger);
 
-  controls.append(btnSmaller, btnLarger, btnHighlight, btnRuler, btnClose);
-  topbar.append(brand, controls);
+  const changes = button(doc, "Show changes");
+  changes.setAttribute("aria-pressed", String(showChanges));
+  changes.addEventListener("click", () => {
+    showChanges = !showChanges;
+    changes.setAttribute("aria-pressed", String(showChanges));
+    setShowChanges(body, showChanges);
+  });
 
-  // Metrics bar
-  const metrics = doc.createElement("div");
-  metrics.className = "metrics";
-  const metricCards = [
-    {
-      label: "Reading level",
-      val: `Grade ${result.before.gradeLevel} -> ${result.after.gradeLevel}`,
-    },
-    {
-      label: "Avg words / sentence",
-      val: `${result.before.avgWordsPerSentence} -> ${result.after.avgWordsPerSentence}`,
-    },
-    {
-      label: "Phrases simplified",
-      val: `${result.replacements.reduce((sum, r) => sum + r.count, 0)}`,
-    },
-    {
-      label: "Read time",
-      val: `${result.after.readingMinutes} min (${result.after.words} words)`,
-    },
-  ];
-  for (const m of metricCards) {
-    const card = doc.createElement("div");
-    card.className = "metric";
-    const lbl = doc.createElement("p");
-    lbl.className = "metric-label";
-    lbl.textContent = m.label;
-    const val = doc.createElement("p");
-    val.className = "metric-val";
-    val.textContent = m.val;
-    card.append(lbl, val);
-    metrics.appendChild(card);
-  }
+  const focusLine = button(doc, "Focus line");
+  focusLine.setAttribute("aria-pressed", String(ruler));
+  focusLine.title = "Shade the paragraph under the mouse";
+  focusLine.addEventListener("click", () => {
+    ruler = !ruler;
+    focusLine.setAttribute("aria-pressed", String(ruler));
+    setRuler(body, ruler);
+  });
 
-  // Body
-  const body = doc.createElement("div");
-  body.className = "body";
+  const status = doc.createElement("p");
+  status.className = "status";
+  status.setAttribute("role", "status");
 
-  if (result.keyPoints.length > 0) {
-    const kpHeading = doc.createElement("h3");
-    kpHeading.className = "section-title";
-    kpHeading.textContent = "Key points";
-    const kpList = doc.createElement("ul");
-    kpList.className = "keypoints";
-    for (const point of result.keyPoints) {
-      const li = doc.createElement("li");
-      li.textContent = point;
-      kpList.appendChild(li);
-    }
-    body.append(kpHeading, kpList);
-  }
+  const copy = button(doc, "Copy text");
+  copy.addEventListener("click", async () => {
+    const ok = await copyText(doc, result.simplifiedText);
+    copy.textContent = ok ? "Copied" : "Copy failed";
+    status.textContent = ok ? "Copied the plain text." : "Couldn't copy. Select the text and copy it instead.";
+    doc.defaultView?.setTimeout(() => {
+      copy.textContent = "Copy text";
+    }, 2000);
+  });
 
-  const readerHeading = doc.createElement("h3");
-  readerHeading.className = "section-title";
-  readerHeading.textContent = "Plain-language version";
-  body.appendChild(readerHeading);
+  const close = button(doc, "Back to page", "btn btn-close");
+  close.setAttribute("aria-label", "Close PlainPage and go back to the page");
+  close.addEventListener("click", () => removeOverlay(doc));
 
-  for (const para of result.paragraphs) {
-    const p = doc.createElement("p");
-    for (const seg of para) {
-      if (seg.simplified) {
-        const span = doc.createElement("span");
-        span.setAttribute("data-hl", "1");
-        span.className = highlight ? "hl" : "";
-        span.textContent = seg.text;
-        if (seg.original) {
-          span.title = `Original: ${seg.original}`;
-        }
-        p.appendChild(span);
-      } else {
-        p.appendChild(doc.createTextNode(seg.text));
-      }
-    }
-    reader.appendChild(p);
-  }
-  body.appendChild(reader);
+  tools.append(size, changes, focusLine, copy, close);
+  bar.append(mark, tools);
 
-  if (result.replacements.length > 0) {
-    const repWrap = doc.createElement("div");
-    repWrap.className = "replacements";
-    const repLabel = doc.createElement("strong");
-    repLabel.textContent = "Terms simplified:";
-    const chipList = doc.createElement("div");
-    chipList.className = "chip-list";
-    for (const rep of result.replacements.slice(0, 12)) {
-      const chip = doc.createElement("span");
-      chip.className = "chip";
-      chip.textContent = `${rep.from} -> ${rep.to} (${rep.count}x)`;
-      chipList.appendChild(chip);
-    }
-    repWrap.append(repLabel, chipList);
-    body.appendChild(repWrap);
-  }
+  const content = doc.createElement("div");
+  content.className = "content";
+  const title = doc.createElement("h2");
+  title.className = "title";
+  title.id = "pp-title";
+  title.textContent = sourceLabel;
+  content.append(title, body, status);
 
-  sheet.append(topbar, metrics, body);
+  sheet.append(bar, content);
   backdrop.appendChild(sheet);
   shadow.appendChild(backdrop);
+
+  // Clicking the dimmed page around the sheet closes it, like most dialogs. Both the
+  // press and the release have to land there, so a text selection that ends
+  // outside the sheet doesn't close it.
+  let pressedOnBackdrop = false;
+  backdrop.addEventListener("mousedown", (e) => {
+    pressedOnBackdrop = e.target === backdrop;
+  });
+  backdrop.addEventListener("click", (e) => {
+    if (pressedOnBackdrop && e.target === backdrop) removeOverlay(doc);
+    pressedOnBackdrop = false;
+  });
+
+  // Keep Tab inside the dialog, and let Escape close it.
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      removeOverlay(doc);
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const focusable = Array.from(sheet.querySelectorAll<HTMLButtonElement>("button:not([disabled])"));
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) return;
+    const active = shadow.activeElement;
+    if (e.shiftKey && (active === first || !sheet.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (active === last || !sheet.contains(active))) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+  doc.addEventListener("keydown", onKeyDown);
+
+  // Stop the page behind from scrolling while the sheet is open.
+  const root = doc.documentElement;
+  const previousOverflow = root.style.overflow;
+  root.style.overflow = "hidden";
+
+  teardowns.set(host, () => {
+    doc.removeEventListener("keydown", onKeyDown);
+    root.style.overflow = previousOverflow;
+    if (returnFocus?.isConnected) returnFocus.focus();
+  });
+
   doc.body.appendChild(host);
-  btnClose.focus();
+  applySize();
+  close.focus();
 }

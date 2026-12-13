@@ -36,13 +36,13 @@ describe("handleMessage", () => {
     const res = await handleMessage({ type: "SIMPLIFY_PAGE" }, OWN_ID, OWN_ID, deps);
     expect(res).toMatchObject({ ok: true });
     expect(res && "simplifiedCount" in res && res.simplifiedCount).toBeGreaterThan(0);
-    expect(title()).toBe("Simplified page");
+    expect(title()).toBe("This page in plain words");
     expect(document.getElementById("plainpage-host")?.shadowRoot?.textContent).toContain("before the deadline");
   });
 
   it("simplifies the text sent with a context-menu click", async () => {
     await handleMessage({ type: "SIMPLIFY_SELECTION", text: "  Please utilize the form.  " }, OWN_ID, OWN_ID, deps);
-    expect(title()).toBe("Simplified selection");
+    expect(title()).toBe("Your selection in plain words");
     expect(document.getElementById("plainpage-host")?.shadowRoot?.textContent).toContain("Please use the form.");
   });
 
@@ -51,12 +51,12 @@ describe("handleMessage", () => {
     range.selectNodeContents(document.querySelector("p") as HTMLParagraphElement);
     window.getSelection()?.addRange(range);
     await handleMessage({ type: "SIMPLIFY_SELECTION" }, OWN_ID, OWN_ID, deps);
-    expect(title()).toBe("Simplified selection");
+    expect(title()).toBe("Your selection in plain words");
     expect(document.getElementById("plainpage-host")?.shadowRoot?.textContent).not.toContain("Benefit notice");
 
     window.getSelection()?.removeAllRanges();
     await handleMessage({ type: "SIMPLIFY_SELECTION" }, OWN_ID, OWN_ID, deps);
-    expect(title()).toBe("Simplified page");
+    expect(title()).toBe("This page in plain words");
   });
 
   it("caps a huge selection", async () => {
