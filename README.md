@@ -44,7 +44,7 @@ npm run test:coverage  # fails below the thresholds in vite.config.ts
 npm run build
 ```
 
-CI runs those on Node 22 and 24, checks the built extension, and runs `npm audit`, `npm audit signatures`, zizmor on the workflows and gitleaks, plus CodeQL and OpenSSF Scorecard once the repo is public.
+CI runs those on Node 22 and 24, checks the built extension, and runs `npm audit`, `npm audit signatures`, zizmor on the workflows and gitleaks, plus CodeQL and OpenSSF Scorecard.
 
 ## License
 

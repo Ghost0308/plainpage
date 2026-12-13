@@ -20,7 +20,7 @@ Out of scope: a page that is itself malicious can see the overlay (it's in the p
 
 ## Reporting a problem
 
-Please don't open a public issue for a security problem. Once the repository is public, report it privately through GitHub instead:
+Please don't open a public issue for a security problem. Report it privately through GitHub instead:
 
 https://github.com/Ghost0308/plainpage/security/advisories/new
 
