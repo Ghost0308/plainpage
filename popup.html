@@ -10,49 +10,64 @@
   <body>
     <main class="popup">
       <header class="head">
-        <span class="badge">PlainPage</span>
-        <h1>Simplify this page</h1>
-        <p class="sub">Runs locally in your browser. Nothing is sent off your device.</p>
+        <svg class="pencil" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M3 17l1-4L13.5 3.5a2.1 2.1 0 0 1 3 3L7 16l-4 1z" />
+          <path d="M11.5 5.5l3 3" />
+        </svg>
+        <h1>PlainPage</h1>
       </header>
 
-      <section class="actions" aria-label="Actions">
-        <button id="btn-page" type="button" class="btn btn-primary">Simplify full page</button>
-        <button id="btn-selection" type="button" class="btn btn-secondary">Simplify selected text</button>
-        <button id="btn-clear" type="button" class="btn btn-ghost">Restore original page</button>
-      </section>
+      <div class="actions">
+        <button id="btn-page" type="button" class="btn btn-primary">Simplify this page</button>
+        <button id="btn-selection" type="button" class="btn btn-secondary">Simplify the text I selected</button>
+      </div>
 
-      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="status" class="status" role="status" aria-live="polite">
+        Runs in your browser. Nothing leaves your computer.
+      </p>
 
-      <section class="prefs" aria-label="Reading preferences">
-        <h2>Preferences</h2>
-        <div class="field">
-          <label for="mode">Simplification style</label>
-          <select id="mode" class="input">
-            <option value="concise">Concise (split long sentences + plain words)</option>
-            <option value="gentle">Gentle (plain words only)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="font-size">Reader text size</label>
-          <select id="font-size" class="input">
-            <option value="16">16 px (Standard)</option>
-            <option value="18">18 px (Comfortable)</option>
-            <option value="20">20 px (Large)</option>
-            <option value="22">22 px (Extra large)</option>
-          </select>
-        </div>
-        <label class="check">
-          <input id="highlight" type="checkbox" />
-          <span>Highlight simplified phrases</span>
+      <fieldset class="group">
+        <legend>How plain</legend>
+        <label class="choice">
+          <input type="radio" name="mode" value="concise" />
+          <span>
+            <strong>Plain words and shorter sentences</strong>
+            <small>Splits long sentences where it safely can</small>
+          </span>
         </label>
-        <label class="check">
-          <input id="ruler" type="checkbox" />
-          <span>Highlight paragraph on hover</span>
+        <label class="choice">
+          <input type="radio" name="mode" value="gentle" />
+          <span>
+            <strong>Plain words only</strong>
+            <small>Keeps the sentences as they are</small>
+          </span>
         </label>
-      </section>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Text size</legend>
+        <div class="sizes">
+          <label><input type="radio" name="size" value="16" /><span class="s16" aria-label="16 pixels">A</span></label>
+          <label><input type="radio" name="size" value="18" /><span class="s18" aria-label="18 pixels">A</span></label>
+          <label><input type="radio" name="size" value="20" /><span class="s20" aria-label="20 pixels">A</span></label>
+          <label><input type="radio" name="size" value="22" /><span class="s22" aria-label="22 pixels">A</span></label>
+        </div>
+      </fieldset>
+
+      <div class="switches">
+        <label class="switch">
+          <input id="highlight" type="checkbox" role="switch" />
+          <span>Show what changed</span>
+        </label>
+        <label class="switch">
+          <input id="ruler" type="checkbox" role="switch" />
+          <span>Shade the paragraph under the mouse</span>
+        </label>
+      </div>
 
       <footer class="foot">
-        <a id="open-sandbox" href="/sandbox.html" target="_blank" rel="noopener noreferrer">Open paste sandbox</a>
+        <a id="open-sandbox" href="/sandbox.html" target="_blank" rel="noopener noreferrer">Try it on your own text</a>
+        <button id="btn-clear" type="button" class="link">Close PlainPage on this tab</button>
       </footer>
     </main>
     <script type="module" src="/src/popup/popup.ts"></script>

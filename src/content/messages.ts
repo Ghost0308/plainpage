@@ -60,7 +60,7 @@ export async function handleMessage(
   }
 
   const result = simplifyText(sourceText, { mode: prefs.mode });
-  renderOverlay(result, prefs, selected ? "Simplified selection" : "Simplified page", doc);
+  renderOverlay(result, prefs, selected ? "Your selection in plain words" : "This page in plain words", doc);
   return {
     ok: true,
     wordsBefore: result.before.words,

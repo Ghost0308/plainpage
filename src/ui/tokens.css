@@ -1,0 +1,17 @@
+/* Shared by the popup, the sandbox and the in-page reader. :host is for the
+   reader, which lives in a shadow root on someone else's page. The first font is
+   the one the reader loads itself; it has to match READER_FONT in result.ts. */
+:root,
+:host {
+  --pp-paper: #ffffff;
+  --pp-desk: #e4e7f2;
+  --pp-ink: #1b1d24;
+  --pp-ink-soft: #545a6a;
+  --pp-line: #d3d7e3;
+  --pp-pencil: #2f49c4;
+  --pp-pencil-deep: #23379a;
+  --pp-pencil-soft: #e8ecff;
+  --pp-strike: #b4442f;
+  --pp-margin: #9fd3ec;
+  --pp-font: "PlainPage Reader", "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
